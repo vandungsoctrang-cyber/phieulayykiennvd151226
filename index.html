@@ -96,6 +96,9 @@ textarea{width:100%;min-height:80px;padding:12px;border:1.5px solid var(--line);
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
 .acts a,.acts button{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;font-weight:700;text-decoration:none;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:15px;text-align:center;padding:0 10px}
 .acts .pri{background:var(--red);border-color:var(--red);color:#fff}
+.sharehelp{background:#fff7e0;border:1px solid #f0d58a;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
+.sharehelp ol{margin:6px 0 0;padding-left:20px}
+.zbar{background:#fff7e0;border:1px solid #f0d58a;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:14px}
 .zalo{background:#eef5ff;border:1px solid #cfe0fb;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
 .zalo ol{margin:6px 0 0;padding-left:20px}
 .pages figure{margin:16px 0 0}
@@ -120,6 +123,7 @@ textarea{width:100%;min-height:80px;padding:12px;border:1.5px solid var(--line);
 </div></header>
 
 <main>
+  <div class="zbar" id="zbar" hidden>📌 Đồng chí đang mở trong Zalo. Để gửi phiếu thuận tiện nhất, bấm <b>•••</b> (góc trên bên phải) → <b>Mở bằng trình duyệt</b> trước khi điền phiếu.</div>
   <div class="prog" id="prog" hidden><div class="bar"><i id="barfill"></i></div><b id="progtxt">0/0</b></div>
   <div id="app"><div class="card loading">Đang tải nội dung phiếu…</div></div>
 
@@ -128,13 +132,14 @@ textarea{width:100%;min-height:80px;padding:12px;border:1.5px solid var(--line);
       <div class="okhead"><div class="tick">✓</div><h2 id="okt">Đã ghi nhận ý kiến</h2><p id="okp"></p></div>
       <div class="warn" id="warn" hidden></div>
       <div class="acts">
-        <button id="dlpdf" class="pri" type="button">Tải phiếu PDF</button>
-        <button id="share" type="button" hidden>Chia sẻ phiếu</button>
+        <button id="share" class="pri" type="button">Chia sẻ phiếu qua Zalo</button>
+        <button id="dlpdf" type="button">Tải phiếu PDF</button>
         <button id="retry" type="button" hidden>Gửi lại</button>
         <button id="edit" type="button">Sửa lại ý kiến</button>
       </div>
+      <div class="sharehelp" id="sharehelp" hidden><b>Trình duyệt đang dùng chưa hỗ trợ chia sẻ trực tiếp.</b> Đồng chí gửi phiếu theo một trong hai cách:<ol><li>Nhấn giữ vào <b>từng ảnh phiếu</b> bên dưới → chọn <b>Chia sẻ</b> hoặc <b>Lưu ảnh</b> → gửi vào nhóm Zalo (có thể chụp màn hình).</li><li>Bấm nút <b>•••</b> ở góc trên bên phải → <b>Mở bằng trình duyệt</b>, rồi làm lại để có nút chia sẻ.</li></ol></div>
       <div class="zalo"><b>Gửi phiếu vào nhóm Zalo BTV Đảng ủy xã</b>
-        <ol><li>Bấm <b>Chia sẻ phiếu</b> → chọn <b>Zalo</b> → chọn nhóm BTV Đảng ủy xã.</li>
+        <ol><li>Bấm <b>Chia sẻ phiếu qua Zalo</b> → chọn <b>Zalo</b> → chọn nhóm BTV Đảng ủy xã.</li>
         <li>Hoặc bấm <b>Tải phiếu PDF</b> rồi gửi tệp vào nhóm.</li>
         <li>Hoặc nhấn giữ ảnh phiếu bên dưới → <b>Lưu ảnh</b> (hoặc chụp màn hình) rồi gửi vào nhóm.</li></ol></div>
       <div class="pages" id="pages"></div>
@@ -152,7 +157,7 @@ textarea{width:100%;min-height:80px;padding:12px;border:1.5px solid var(--line);
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const initials = (n) => n.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
-let C = null, who = null, ans = {}, lastPdf = null, lastPayload = null, total = 0;
+let C = null, who = null, ans = {}, lastPdf = null, lastPayload = null, total = 0, shareFiles = { imgs: [], pdf: null };
 
 /* ---------- Tải cấu hình ---------- */
 function load() {
@@ -325,7 +330,11 @@ async function finish() {
   lastPdf = { pdf, name: `Phieu y kien - ${m[0]} - ${two(now.getDate())}.${two(now.getMonth() + 1)}.${now.getFullYear()}.pdf` };
   $('#pages').innerHTML = '';
   canv.forEach((cv, i) => { const f = document.createElement('figure'), cap = document.createElement('figcaption'), img = document.createElement('img'); cap.textContent = C.phieu[i].ten; img.alt = cap.textContent; img.src = cv.toDataURL('image/png'); f.append(cap, img); $('#pages').appendChild(f); });
-  try { const tf = new File([pdf.output('blob')], 'p.pdf', { type: 'application/pdf' }); $('#share').hidden = !(navigator.canShare && navigator.canShare({ files: [tf] })); } catch (e) { $('#share').hidden = true; }
+  const base = lastPdf.name.replace(/\.pdf$/, '');
+  shareFiles = { imgs: [], pdf: null };
+  try { shareFiles.pdf = new File([pdf.output('blob')], lastPdf.name, { type: 'application/pdf' }); } catch (e) {}
+  canv.forEach((cv, i) => cv.toBlob((b) => { if (b) shareFiles.imgs[i] = new File([b], `${base} - Phieu ${C.phieu[i].so}.png`, { type: 'image/png' }); }, 'image/png'));
+  $('#sharehelp').hidden = true;
   go.textContent = 'Đang gửi…';
   send();
 }
@@ -362,11 +371,18 @@ function showDone(ok, r) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 $('#share').addEventListener('click', async () => {
-  try { const file = new File([lastPdf.pdf.output('blob')], lastPdf.name, { type: 'application/pdf' }); await navigator.share({ files: [file], title: lastPdf.name }); } catch (e) { if (e && e.name !== 'AbortError') $('#share').hidden = true; }
+  const imgs = (shareFiles.imgs || []).filter(Boolean), tries = [imgs, shareFiles.pdf ? [shareFiles.pdf] : []].filter((a) => a.length);
+  for (const files of tries) {
+    try {
+      if (navigator.share && navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title: 'Phiếu lấy ý kiến', text: 'Phiếu lấy ý kiến của đồng chí ' + C.members[who][0] }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  $('#sharehelp').hidden = false; $('#sharehelp').scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
-$('#dlpdf').addEventListener('click', () => { try { lastPdf.pdf.save(lastPdf.name); } catch (e) { $('#warn').hidden = false, $('#warn').textContent = 'Trình duyệt trong Zalo không cho tải tệp. Vui lòng nhấn giữ ảnh phiếu để lưu, hoặc bấm ••• → Mở bằng trình duyệt.'; } });
+$('#dlpdf').addEventListener('click', () => { try { lastPdf.pdf.save(lastPdf.name); } catch (e) {} if (/Zalo/i.test(navigator.userAgent)) { $('#sharehelp').hidden = false; } });
 $('#retry').addEventListener('click', () => { $('#okt').textContent = 'Đang gửi lại…'; send(); });
 $('#edit').addEventListener('click', () => { $('#done').style.display = 'none'; $('#app').style.display = ''; $('#prog').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' }); });
+if (/Zalo/i.test(navigator.userAgent)) $('#zbar').hidden = false;
 load();
 }
 </script>
