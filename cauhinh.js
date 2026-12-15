@@ -13,7 +13,7 @@ window.CAU_HINH = {
   KEM_THEO: "(Kèm theo Công văn số 1369-CV/ĐU, ngày 15/12/2026 của Thường trực Đảng ủy)",
   HAN_GUI: "trước 17 giờ, ngày 15/12/2026",
   NOI_NHAN_PHIEU: "Ban Xây dựng Đảng Đảng ủy xã",
-  HO_TRO: "Gặp vấn đề kỹ thuật hoặc cần hỗ trợ, liên hệ trực tiếp đồng chí Nguyễn Văn Dũng (Ban Xây dựng Đảng Đảng ủy xã Nhu Gia), SĐT: 0919 038070",
+  HO_TRO: "Hỗ trợ kỹ thuật: 0919 038070 (Nguyễn Văn Dũng - Ban Xây dựng Đảng Đảng ủy xã Nhu Gia)",
   SDT_HO_TRO: "0919038070",
 
   // Link "điền sẵn" của Google Form ghi kết quả vào Google Sheet (để trống nếu chưa dùng)
