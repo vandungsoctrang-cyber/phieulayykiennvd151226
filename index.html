@@ -101,6 +101,9 @@ textarea{width:100%;min-height:80px;padding:12px;border:1.5px solid var(--line);
 .sb-pri{flex:1;border:0;background:var(--red);color:#fff}
 .sb-sec{flex:none;width:92px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
 body.has-bar{padding-bottom:90px}
+.recopy{margin-top:8px;min-height:44px;width:100%;border-radius:10px;border:1.5px solid #e0c46a;background:#fff;font-weight:700;cursor:pointer}
+.vsum{white-space:pre-wrap;font:14px/1.5 "Be Vietnam Pro",sans-serif;background:#f6f4f2;border-radius:10px;padding:10px 12px;margin:12px 0 0}
+.vnew{display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:16px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;text-decoration:none}
 .sharehelp{background:#fff7e0;border:1px solid #f0d58a;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
 .sharehelp ol{margin:6px 0 0;padding-left:20px}
 .zbar{background:#fff7e0;border:1px solid #f0d58a;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:14px}
@@ -144,7 +147,12 @@ body.has-bar{padding-bottom:90px}
                 <button id="retry" type="button" hidden>Gửi lại</button>
         <button id="edit" type="button">Sửa lại ý kiến</button>
       </div>
-      <div class="sharehelp" id="sharehelp" hidden><b>Trình duyệt đang dùng chưa hỗ trợ chia sẻ trực tiếp.</b> Đồng chí gửi phiếu theo một trong hai cách:<ol><li>Nhấn giữ vào <b>từng ảnh phiếu</b> bên dưới → chọn <b>Chia sẻ</b> hoặc <b>Lưu ảnh</b> → gửi vào nhóm Zalo (có thể chụp màn hình).</li><li>Bấm nút <b>•••</b> ở góc trên bên phải → <b>Mở bằng trình duyệt</b>, rồi làm lại để có nút chia sẻ.</li></ol></div>
+      <div class="sharehelp" id="sharehelp" hidden><b id="copyok">✅ Đã sao chép phiếu.</b>
+        <ol><li>Thoát trang này, mở <b>nhóm Zalo BTV Đảng ủy xã</b>.</li><li>Nhấn giữ vào ô nhập tin nhắn → chọn <b>Dán</b> → bấm <b>Gửi</b>.</li></ol>
+        <p style="margin:8px 0 4px">Tin nhắn gồm kết quả ý kiến và đường link mở <b>phiếu đầy đủ có chữ ký</b>:</p>
+        <textarea id="copybox" readonly rows="5" style="font-size:13px"></textarea>
+        <button type="button" id="recopy" class="recopy">Sao chép lại</button>
+        <p style="margin:8px 0 0;font-size:14px">Hoặc nhấn giữ vào ảnh phiếu bên dưới → <b>Lưu ảnh</b> rồi gửi vào nhóm.</p></div>
       <div class="zalo"><b>Gửi phiếu vào nhóm Zalo BTV Đảng ủy xã</b>
         <ol><li>Bấm nút đỏ <b>Chia sẻ phiếu qua Zalo</b> ở cuối màn hình → chọn <b>Zalo</b> → chọn nhóm BTV Đảng ủy xã.</li>
         <li>Hoặc bấm <b>Tải PDF</b> rồi gửi tệp vào nhóm.</li>
@@ -152,6 +160,14 @@ body.has-bar{padding-bottom:90px}
       <div class="pages" id="pages"></div>
     </div>
   </section>
+
+  <section id="viewer" hidden><div class="card">
+    <div class="okhead"><div class="tick">📄</div><h2 id="vt">Đang mở phiếu…</h2><p id="vp"></p></div>
+    <div class="warn" id="vwarn" hidden></div>
+    <pre id="vsum" class="vsum"></pre>
+    <div class="pages" id="vpages"></div>
+    <a id="vnew" class="vnew" href="./">Mở trang để cho ý kiến của mình</a>
+  </div></section>
 
   <div class="help" id="help"><span class="ph"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b3141c" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>
     <div><span id="helptxt">Hỗ trợ kỹ thuật: 0919 038070 (Nguyễn Văn Dũng - Ban Xây dựng Đảng Đảng ủy xã Nhu Gia)</span><br><a id="call" href="tel:0919038070">Gọi 0919 038070</a></div></div>
@@ -164,7 +180,7 @@ body.has-bar{padding-bottom:90px}
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const initials = (n) => n.trim().split(/\s+/).slice(-2).map((w) => w[0]).join('').toUpperCase();
-let C = null, who = null, ans = {}, lastPdf = null, lastPayload = null, total = 0, shareFiles = { imgs: [], pdf: null };
+let C = null, who = null, ans = {}, lastPdf = null, lastPayload = null, total = 0, shareFiles = { imgs: [], pdf: null }, strokes = [], sigAR = 0.4, lastLink = '', lastText = '';
 
 /* ---------- Tải cấu hình ---------- */
 function load() {
@@ -180,6 +196,7 @@ function init(data) {
   if (c.HAN_GUI) { $('#deadline').hidden = false; $('#deadline span').textContent = 'Hạn gửi phiếu: ' + c.HAN_GUI; }
   if (c.HO_TRO) $('#helptxt').textContent = c.HO_TRO;
   if (c.SDT_HO_TRO) { $('#call').href = 'tel:' + c.SDT_HO_TRO.replace(/\s/g, ''); $('#call').textContent = 'Gọi ' + c.SDT_HO_TRO.replace(/(\d{4})(\d{3})(\d+)/, '$1 $2 $3'); }
+  if (location.hash.indexOf('#p=') === 0) { viewMode(location.hash); return; }
   if ((c.TRANG_THAI || '').toUpperCase() !== 'MO') { $('#app').innerHTML = '<div class="card closed"><h2>Đợt lấy ý kiến đã kết thúc</h2><p>Trang không còn nhận phiếu. Đồng chí cần hỗ trợ vui lòng liên hệ theo số bên dưới.</p></div>'; return; }
   total = C.phieu.reduce((a, p) => a + p.noiDung.length, 0) + 2;
   C.phieu.forEach((p) => { ans[p.so] = { ans: p.noiDung.map(() => null), other: '' }; });
@@ -244,17 +261,19 @@ function sigInit() {
   const size = () => { const r = sc.getBoundingClientRect(), d = window.devicePixelRatio || 1; if (!r.width) return; const keep = sigDrawn ? sc.toDataURL() : null; sc.width = r.width * d; sc.height = r.height * d; sx.setTransform(d, 0, 0, d, 0, 0); sx.lineCap = 'round'; sx.lineJoin = 'round'; sx.lineWidth = 2.6; sx.strokeStyle = '#0b2a8a'; if (keep) { const im = new Image(); im.onload = () => sx.drawImage(im, 0, 0, r.width, r.height); im.src = keep; } };
   const sigRO = new ResizeObserver(size); sigRO.observe(sc);
   const pt = (e) => { const r = sc.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  sc.addEventListener('pointerdown', (e) => { sc.setPointerCapture(e.pointerId); last = pt(e); });
-  sc.addEventListener('pointermove', (e) => { if (!last) return; const p = pt(e); sx.beginPath(); sx.moveTo(last[0], last[1]); sx.lineTo(p[0], p[1]); sx.stroke(); last = p; if (++ink > 8 && !sigDrawn) { sigDrawn = true; $('#sighint').style.display = 'none'; $('#s-sig').classList.add('done'); $('#sigbox').classList.remove('miss'); progress(); } });
+  const nz = (p) => { const r = sc.getBoundingClientRect(); sigAR = r.height / r.width; return [Math.max(0, Math.min(254, Math.round(p[0] / r.width * 254))), Math.max(0, Math.min(254, Math.round(p[1] / r.height * 254)))]; };
+  sc.addEventListener('pointerdown', (e) => { try { sc.setPointerCapture(e.pointerId); } catch (x) {} last = pt(e); strokes.push([nz(last)]); });
+  sc.addEventListener('pointermove', (e) => { if (!last) return; const p = pt(e); sx.beginPath(); sx.moveTo(last[0], last[1]); sx.lineTo(p[0], p[1]); sx.stroke(); const q = nz(p), cs = strokes[strokes.length - 1], lq = cs && cs[cs.length - 1]; if (cs && (!lq || Math.abs(lq[0] - q[0]) + Math.abs(lq[1] - q[1]) >= 2)) cs.push(q); last = p; if (++ink > 8 && !sigDrawn) { sigDrawn = true; $('#sighint').style.display = 'none'; $('#s-sig').classList.add('done'); $('#sigbox').classList.remove('miss'); progress(); } });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => sc.addEventListener(t, () => { last = null; }));
-  $('#clr').addEventListener('click', () => { sx.clearRect(0, 0, sc.width, sc.height); sigDrawn = false; ink = 0; $('#sighint').style.display = ''; $('#s-sig').classList.remove('done'); progress(); });
+  $('#clr').addEventListener('click', () => { sx.clearRect(0, 0, sc.width, sc.height); sigDrawn = false; ink = 0; strokes = []; $('#sighint').style.display = ''; $('#s-sig').classList.remove('done'); progress(); });
 }
-function sigImage() {
-  const w = sc.width, h = sc.height, d = sx.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = 0, y1 = 0;
+function sigImage() { return trimCanvas(sc); }
+function trimCanvas(src) {
+  const g = src.getContext('2d'), w = src.width, h = src.height, d = g.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = 0, y1 = 0;
   for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) if (d[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 <= x0) return null;
   const c = document.createElement('canvas'); c.width = x1 - x0 + 10; c.height = y1 - y0 + 10;
-  c.getContext('2d').drawImage(sc, x0 - 5, y0 - 5, c.width, c.height, 0, 0, c.width, c.height); return c;
+  c.getContext('2d').drawImage(src, x0 - 5, y0 - 5, c.width, c.height, 0, 0, c.width, c.height); return c;
 }
 
 /* ---------- Vẽ phiếu A4 đúng mẫu (150 dpi) ---------- */
@@ -320,6 +339,55 @@ function drawPhieu(p, a, member, sig, stamp) {
 }
 
 /* ---------- Hoàn thành ---------- */
+
+/* ---------- Mã hóa phiếu thành đường link ---------- */
+const b64u = (bin) => btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const ub64 = (s) => atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
+const u8e = (s) => unescape(encodeURIComponent(s)), u8d = (s) => decodeURIComponent(escape(s));
+function packSig(st) { let bin = ''; st.forEach((k) => { k.forEach((p) => { bin += String.fromCharCode(p[0], p[1]); }); bin += String.fromCharCode(255, 255); }); return b64u(bin); }
+function unpackSig(s) { const bin = ub64(s), out = []; let cur = []; for (let i = 0; i + 1 < bin.length; i += 2) { const x = bin.charCodeAt(i), y = bin.charCodeAt(i + 1); if (x === 255 && y === 255) { if (cur.length) out.push(cur); cur = []; } else cur.push([x, y]); } if (cur.length) out.push(cur); return out; }
+function sigFromStrokes(st, ar) {
+  const W = 600, H = Math.max(120, Math.round(W * (ar || 40) / 100)), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#0b2a8a';
+  st.forEach((k) => { g.beginPath(); k.forEach((p, i) => { const X = p[0] / 254 * W, Y = p[1] / 254 * H; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); if (k.length === 1) g.lineTo(k[0][0] / 254 * W + 0.5, k[0][1] / 254 * H); g.stroke(); });
+  return trimCanvas(c);
+}
+const two = (n) => String(n).padStart(2, '0');
+const fmtTime = (d) => `${two(d.getHours())} giờ ${two(d.getMinutes())}, ngày ${two(d.getDate())}/${two(d.getMonth() + 1)}/${d.getFullYear()}`;
+function summaryText(m, A) {
+  const L = [`PHIẾU LẤY Ý KIẾN – đồng chí ${m[0]} (${C.cfg.MA_DOT || ''})`];
+  C.phieu.forEach((p) => { L.push(`Phiếu ${p.so}: ` + A[p.so].ans.map((v, i) => `ND${i + 1} ${v === '1' ? 'Đồng ý' : 'Không đồng ý'}`).join('; ')); if (A[p.so].other.trim()) L.push(`  Ý kiến khác: ${A[p.so].other.trim()}`); });
+  return L.join('\n');
+}
+async function loadFonts() { try { await Promise.all([fnt(14), fnt(14, true), fnt(14, false, true), fnt(14, true, true)].map((f) => document.fonts.load(f))); } catch (e) {} }
+function buildPages(m, A, sig, stamp) { return C.phieu.map((p) => drawPhieu(p, A[p.so], m[0], sig, stamp)); }
+function showImages(canv, box) {
+  box.innerHTML = '';
+  canv.forEach((cv, i) => { const f = document.createElement('figure'), cap = document.createElement('figcaption'), img = document.createElement('img'); cap.textContent = C.phieu[i].ten; img.alt = cap.textContent; img.src = cv.toDataURL('image/png'); f.append(cap, img); box.appendChild(f); });
+}
+/* Chế độ xem phiếu khi bấm vào link phiếu được gửi trong nhóm */
+async function viewMode(hash) {
+  $('#zbar').hidden = true; $('#app').style.display = 'none'; $('#prog').hidden = true; $('#help').style.display = '';
+  const v = $('#viewer'); v.hidden = false;
+  try {
+    const parts = hash.slice(3).split('.'), P = JSON.parse(u8d(ub64(parts[0]))), m = C.members[P.w];
+    if (!m) throw new Error('x');
+    const A = {}; C.phieu.forEach((p, i) => { A[p.so] = { ans: String(P.a[i] || '').split(''), other: (P.o && P.o[i]) || '' }; });
+    const t = new Date(P.t), stamp = `Phiếu điện tử do đồng chí ${m[0]} (${m[1]}) lập lúc ${fmtTime(t)}.`;
+    $('#vt').textContent = 'Phiếu lấy ý kiến của đồng chí ' + m[0];
+    $('#vp').textContent = m[1] + ' · lập lúc ' + fmtTime(t);
+    if (P.d !== C.cfg.MA_DOT) { $('#vwarn').hidden = false; $('#vwarn').textContent = 'Lưu ý: phiếu này thuộc đợt lấy ý kiến khác (' + P.d + '), nội dung hiển thị theo đợt hiện hành.'; }
+    $('#vsum').textContent = summaryText(m, A);
+    await loadFonts();
+    showImages(buildPages(m, A, parts[1] ? sigFromStrokes(unpackSig(parts[1]), P.r) : null, stamp), $('#vpages'));
+  } catch (e) { $('#vt').textContent = 'Không đọc được phiếu'; $('#vp').textContent = 'Đường link phiếu không đầy đủ. Vui lòng nhờ người gửi gửi lại.'; }
+  $('#vnew').href = location.pathname;
+}
+async function copyText(t) {
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); return true; } } catch (e) {}
+  try { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, t.length); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; }
+}
+
 async function finish() {
   let first = null; const mark = (el) => { el.classList.add('miss'); if (!first) first = el; };
   if (who === null) mark($('#s-who'));
@@ -327,16 +395,19 @@ async function finish() {
   if (!sigDrawn) mark($('#sigbox'));
   if (first) { $('#msg').textContent = 'Còn mục chưa hoàn thành (viền đỏ).'; first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   const go = $('#go'); go.disabled = true; go.textContent = 'Đang tạo phiếu…'; $('#msg').textContent = '';
-  try { await Promise.all([fnt(14), fnt(14, true), fnt(14, false, true), fnt(14, true, true)].map((f) => document.fonts.load(f))); } catch (e) {}
-  const m = C.members[who], now = new Date(), two = (n) => String(n).padStart(2, '0');
-  const stamp = `Phiếu điện tử do đồng chí ${m[0]} (${m[1]}) lập lúc ${two(now.getHours())} giờ ${two(now.getMinutes())}, ngày ${two(now.getDate())}/${two(now.getMonth() + 1)}/${now.getFullYear()}.`;
-  const sig = sigImage(), canv = C.phieu.map((p) => drawPhieu(p, ans[p.so], m[0], sig, stamp));
+  await loadFonts();
+  const m = C.members[who], now = new Date();
+  const stamp = `Phiếu điện tử do đồng chí ${m[0]} (${m[1]}) lập lúc ${fmtTime(now)}.`;
+  const payload = { d: C.cfg.MA_DOT || '', w: who, a: C.phieu.map((p) => ans[p.so].ans.join('')), o: C.phieu.map((p) => ans[p.so].other.trim()), t: now.getTime(), r: Math.round(sigAR * 100) };
+  lastLink = location.origin + location.pathname + '#p=' + b64u(u8e(JSON.stringify(payload))) + '.' + packSig(strokes);
+  lastText = summaryText(m, ans) + '\nXem phiếu đầy đủ (có chữ ký):';
+  const sig = sigImage(), canv = buildPages(m, ans, sig, stamp);
   // PDF
   const { jsPDF } = window.jspdf; const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
   canv.forEach((cv, i) => { if (i) pdf.addPage(); let w = 210, h = 210 * cv.height / cv.width; if (h > 297) { h = 297; w = 297 * cv.width / cv.height; } pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, 0, w, h); });
   lastPdf = { pdf, name: `Phieu y kien - ${m[0]} - ${two(now.getDate())}.${two(now.getMonth() + 1)}.${now.getFullYear()}.pdf` };
-  $('#pages').innerHTML = '';
-  canv.forEach((cv, i) => { const f = document.createElement('figure'), cap = document.createElement('figcaption'), img = document.createElement('img'); cap.textContent = C.phieu[i].ten; img.alt = cap.textContent; img.src = cv.toDataURL('image/png'); f.append(cap, img); $('#pages').appendChild(f); });
+  showImages(canv, $('#pages'));
+  $('#copybox').value = lastText + '\n' + lastLink;
   const base = lastPdf.name.replace(/\.pdf$/, '');
   shareFiles = { imgs: [], pdf: null };
   try { shareFiles.pdf = new File([pdf.output('blob')], lastPdf.name, { type: 'application/pdf' }); } catch (e) {}
@@ -379,13 +450,22 @@ function showDone(ok, r) {
 }
 $('#share').addEventListener('click', async () => {
   const imgs = (shareFiles.imgs || []).filter(Boolean), tries = [imgs, shareFiles.pdf ? [shareFiles.pdf] : []].filter((a) => a.length);
+  // 1) Chia sẻ ảnh/tệp phiếu (điện thoại mới)
   for (const files of tries) {
-    try {
-      if (navigator.share && navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title: 'Phiếu lấy ý kiến', text: 'Phiếu lấy ý kiến của đồng chí ' + C.members[who][0] }); return; }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { if (navigator.share && navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, title: 'Phiếu lấy ý kiến', text: 'Phiếu lấy ý kiến của đồng chí ' + C.members[who][0] }); return; } }
+    catch (e) { if (e && e.name === 'AbortError') return; }
   }
+  // 2) Chia sẻ đường link phiếu (đa số điện thoại)
+  if (navigator.share) {
+    try { await navigator.share({ title: 'Phiếu lấy ý kiến', text: lastText, url: lastLink }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  // 3) Sao chép phiếu để dán vào Zalo (mọi điện thoại, kể cả trình duyệt trong Zalo)
+  const ok = await copyText(lastText + '\n' + lastLink);
+  $('#copyok').textContent = ok ? '✅ Đã sao chép phiếu.' : 'Chạm vào ô bên dưới → Chọn tất cả → Sao chép.';
   $('#sharehelp').hidden = false; $('#sharehelp').scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
+$('#recopy').addEventListener('click', async () => { const ok = await copyText($('#copybox').value); $('#copyok').textContent = ok ? '✅ Đã sao chép lại.' : 'Chạm vào ô bên dưới → Chọn tất cả → Sao chép.'; if (!ok) { $('#copybox').focus(); $('#copybox').select(); } });
 $('#dlpdf').addEventListener('click', () => { try { lastPdf.pdf.save(lastPdf.name); } catch (e) {} if (/Zalo/i.test(navigator.userAgent)) { $('#sharehelp').hidden = false; } });
 $('#retry').addEventListener('click', () => { $('#okt').textContent = 'Đang gửi lại…'; send(); });
 $('#edit').addEventListener('click', () => { $('#sharebar').hidden = true; document.body.classList.remove('has-bar'); $('#done').style.display = 'none'; $('#app').style.display = ''; $('#prog').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' }); });
