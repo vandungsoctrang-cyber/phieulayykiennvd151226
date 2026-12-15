@@ -11,7 +11,7 @@ window.CAU_HINH = {
   CO_QUAN: "ĐẢNG ỦY XÃ NHU GIA",
   DIA_DANH_NGAY: "Nhu Gia, ngày 15 tháng 12 năm 2026",
   KEM_THEO: "(Kèm theo Công văn số 1369-CV/ĐU, ngày 15/12/2026 của Thường trực Đảng ủy)",
-  HAN_GUI: "trước 19 giờ, ngày 15/12/2026",
+  HAN_GUI: "trước 18 giờ, ngày 15/12/2026",
   NOI_NHAN_PHIEU: "Ban Xây dựng Đảng Đảng ủy xã",
   HO_TRO: "Hỗ trợ kỹ thuật: 0919 038070 (Nguyễn Văn Dũng - Ban Xây dựng Đảng Đảng ủy xã Nhu Gia)",
   SDT_HO_TRO: "0919038070",
