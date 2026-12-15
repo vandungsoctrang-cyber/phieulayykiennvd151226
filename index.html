@@ -106,7 +106,13 @@ body.has-bar{padding-bottom:90px}
 .vnew{display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:16px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;text-decoration:none}
 .sharehelp{background:#fff7e0;border:1px solid #f0d58a;border-radius:12px;padding:12px 14px;margin-top:12px;font-size:15px}
 .sharehelp ol{margin:6px 0 0;padding-left:20px}
-.zbar{background:#fff7e0;border:1px solid #f0d58a;border-radius:12px;padding:10px 14px;margin-top:14px;font-size:14px}
+.zbar{background:#fff;border:2px solid var(--red);border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 8px 24px rgba(179,20,28,.15)}
+.zbar h3{margin:0 0 6px;font-size:18px;color:var(--red)}
+.zbar p{margin:0 0 12px;font-size:14.5px;color:var(--ink)}
+.zbar .zb{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:12px;background:var(--red);color:#fff;font-size:17px;font-weight:700;text-decoration:none;cursor:pointer;margin-top:8px}
+.zbar .zb2{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-size:15px;min-height:48px}
+.zbar .zstep{font-size:13.5px;color:var(--mute);margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line)}
+.zbar .zskip{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;margin-top:10px;width:100%;cursor:pointer;min-height:40px}
 .zalo{background:#eef5ff;border:1px solid #cfe0fb;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
 .zalo ol{margin:6px 0 0;padding-left:20px}
 .pages figure{margin:16px 0 0}
@@ -131,7 +137,14 @@ body.has-bar{padding-bottom:90px}
 </div></header>
 
 <main>
-  <div class="zbar" id="zbar" hidden>📌 Đồng chí đang mở trong Zalo. Để gửi phiếu thuận tiện nhất, bấm <b>•••</b> (góc trên bên phải) → <b>Mở bằng trình duyệt</b> trước khi điền phiếu.</div>
+  <div class="zbar" id="zbar" hidden>
+    <h3>Mở phiếu bằng trình duyệt web</h3>
+    <p>Đồng chí đang mở trong trình duyệt của Zalo. Bấm nút dưới đây để mở bằng <b>Chrome / Safari</b> (hoặc chọn trình duyệt khác trên điện thoại) để điền và gửi phiếu.</p>
+    <a class="zb" id="zopen" href="#">🌐 Mở bằng trình duyệt web</a>
+    <a class="zb zb2" id="zchrome" href="#" hidden>Mở bằng Google Chrome</a>
+    <p class="zstep">Nếu bấm không mở được: bấm nút <b>•••</b> (hoặc <b>⋮</b>) ở <b>góc trên bên phải</b> màn hình → chọn <b>“Mở bằng trình duyệt”</b> / <b>“Mở trong Safari/Chrome”</b>.</p>
+    <button type="button" class="zskip" id="zskip">Tiếp tục điền phiếu ngay trong Zalo</button>
+  </div>
   <div class="prog" id="prog" hidden><div class="bar"><i id="barfill"></i></div><b id="progtxt">0/0</b></div>
   <div id="app"><div class="card loading">Đang tải nội dung phiếu…</div></div>
 
@@ -469,7 +482,24 @@ $('#recopy').addEventListener('click', async () => { const ok = await copyText($
 $('#dlpdf').addEventListener('click', () => { try { lastPdf.pdf.save(lastPdf.name); } catch (e) {} if (/Zalo/i.test(navigator.userAgent)) { $('#sharehelp').hidden = false; } });
 $('#retry').addEventListener('click', () => { $('#okt').textContent = 'Đang gửi lại…'; send(); });
 $('#edit').addEventListener('click', () => { $('#sharebar').hidden = true; document.body.classList.remove('has-bar'); $('#done').style.display = 'none'; $('#app').style.display = ''; $('#prog').hidden = false; window.scrollTo({ top: 0, behavior: 'smooth' }); });
-if (/Zalo/i.test(navigator.userAgent)) $('#zbar').hidden = false;
+/* Mở bằng trình duyệt ngoài khi đang ở trong Zalo */
+(function () {
+  const ua = navigator.userAgent || '';
+  if (!/Zalo/i.test(ua) || location.hash.indexOf('#p=') === 0) return;
+  const isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const url = location.href.split('#')[0], noScheme = url.replace(/^https?:\/\//, '');
+  const intent = (pkg) => 'intent://' + noScheme + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;' + (pkg ? 'package=' + pkg + ';' : '') + 'S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  let main = url, alt = '';
+  if (isAndroid) { main = intent(''); alt = intent('com.android.chrome'); }
+  else if (isIOS) { main = 'x-safari-' + url; alt = url.replace(/^https:\/\//, 'googlechromes://'); }
+  $('#zopen').href = main;
+  if (alt) { $('#zchrome').href = alt; $('#zchrome').hidden = false; }
+  $('#zbar').hidden = false;
+  $('#zskip').addEventListener('click', () => { $('#zbar').hidden = true; });
+  // Tự thử mở trình duyệt ngoài một lần khi vừa vào trang
+  let tried = false; try { tried = sessionStorage.getItem('zopen') === '1'; sessionStorage.setItem('zopen', '1'); } catch (e) {}
+  if (!tried && (isAndroid || isIOS)) setTimeout(() => { try { location.href = main; } catch (e) {} }, 400);
+})();
 load();
 }
 </script>
